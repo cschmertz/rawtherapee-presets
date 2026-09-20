@@ -124,6 +124,24 @@ class ProcessTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((photos / "renders" / "portra" / "photo_01.jpg").is_file())
 
+    def test_no_halation_preserves_flat_input_without_added_texture(self) -> None:
+        photos = self.directory / "photos"
+        photos.mkdir()
+        (photos / "photo.NEF").write_bytes(b"fake raw")
+        result = self.run_process(str(photos), "night", "03", "--no-halation")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with Image.open(photos / "renders/night/photo_03.jpg") as image:
+            self.assertEqual(image.size, (96, 64))
+            self.assertTrue(image.info.get("icc_profile"))
+            self.assertEqual(len(set(image.getdata())), 1)
+            for actual, expected in zip(image.getpixel((0, 0)), (210, 160, 90)):
+                self.assertLessEqual(abs(actual - expected), 2)
+
+    def test_removed_grain_option_is_rejected(self) -> None:
+        result = self.run_process(str(self.directory), "--random-grain")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unrecognized arguments", result.stderr)
+
     def test_rawtherapee_failure_keeps_diagnostics(self) -> None:
         photos = self.directory / "photos"
         photos.mkdir()

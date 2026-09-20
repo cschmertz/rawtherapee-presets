@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import subprocess
 import sys
@@ -19,16 +18,16 @@ from web_export import export_image
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Render Nikon NEFs through a film look and apply halation/grain.",
-        usage="%(prog)s <photo-folder> [look] [NN|all] [--web] [--random-grain]",
+        description="Render Nikon NEFs through a grain-free color look.",
+        usage="%(prog)s <photo-folder> [look] [NN|all] [--web] [--no-halation]",
     )
     parser.add_argument("folder", type=Path)
     parser.add_argument("selection", nargs="*", help="look name and/or two-digit variant")
     parser.add_argument("--web", action="store_true", help="also create 2048px web exports")
     parser.add_argument(
-        "--random-grain",
+        "--no-halation",
         action="store_true",
-        help="randomize grain instead of deriving a repeatable seed from the source",
+        help="disable highlight glow for a clean color-only finish",
     )
     args = parser.parse_args(argv)
 
@@ -48,19 +47,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             args.look = token
             seen_look = True
     return args
-
-
-def source_digest(path: Path) -> bytes:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.digest()
-
-
-def render_seed(digest: bytes, look: str, variant: str) -> int:
-    value = hashlib.sha256(digest + b"\0" + look.encode() + b"\0" + variant.encode()).digest()
-    return int.from_bytes(value[:8], "big")
 
 
 def rawtherapee_cli(root: Path) -> Path:
@@ -158,7 +144,6 @@ def main(argv: list[str] | None = None) -> int:
             )
 
         for source in sources:
-            digest = None if args.random_grain else source_digest(source)
             for number in variants:
                 preset = look.presets[number]
                 dose = look.effects[number]
@@ -166,14 +151,10 @@ def main(argv: list[str] | None = None) -> int:
                 destination = output / f"{source.stem}_{number}.jpg"
                 print(f"rendering {source.name} -> {look.name} {number} {preset.label}")
                 run_rawtherapee(cli, source, profiles[number], intermediate)
-                seed = None if digest is None else render_seed(digest, look.name, number)
                 process_image(
                     intermediate,
                     destination,
-                    grain_strength=dose.grain_strength,
-                    grain_size=dose.grain_size,
-                    halation=dose.halation,
-                    seed=seed,
+                    halation=0.0 if args.no_halation else dose.halation,
                 )
                 generated.append(destination)
 

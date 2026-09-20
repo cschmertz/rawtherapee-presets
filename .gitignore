@@ -12,3 +12,14 @@ cluts/Fuji XTrans III*.png
 # agent-internal docs (README is the public doc)
 agents/
 CLAUDE.md
+
+# Local tools, private photos, generated output, and credentials
+.agents/
+.codex/
+.venv/
+.env
+.env.*
+*.NEF
+*.nef
+renders/
+rawtherapee-gui-profiles/

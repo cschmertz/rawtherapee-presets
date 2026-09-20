@@ -2,7 +2,7 @@
 
 This document records the visual targets and public sources used to design the
 original curve-based looks. Reference images inform direction only; the final
-profiles are calibrated against Conor's Nikon NEFs rather than copied from any
+profiles are calibrated against Nikon NEFs rather than copied from any
 single photograph or commercial preset.
 
 ## Night
@@ -12,7 +12,7 @@ single photograph or commercial preset.
 - **Neon:** cyan/blue-green shadows, vivid red and magenta signs, protected
   highlight color, and slightly stronger halation.
 - **Sodium:** amber practical lights, deep neutral shadows, muted blues, and a
-  heavier high-speed-film texture.
+  restrained saturation.
 
 Sources:
 
@@ -21,7 +21,7 @@ Sources:
 
 ## Editorial
 
-- **Clean:** neutral whites, faithful skin, gentle contrast, low grain.
+- **Clean:** neutral whites, faithful skin, gentle contrast.
 - **Warm:** cream highlights, warm skin and midtones, softly lifted blacks.
 - **Cool:** neutral skin with slate shadows and a restrained fashion-grade
   palette.
@@ -37,9 +37,9 @@ These profiles grade photographs made with direct flash; they do not attempt to
 simulate the physical direction, shadows, falloff, or catchlights of flash on a
 non-flash exposure.
 
-- **Disposable:** warm whites, lifted blacks, visible grain, softened contrast.
+- **Disposable:** warm whites, lifted blacks, softened contrast.
 - **Afterparty:** cooler flash whites, strong reds and blues, dark background.
-- **Gloss:** cleaner whites, crisp contrast, restrained grain and saturation.
+- **Gloss:** cleaner whites, crisp contrast, restrained saturation.
 
 Sources:
 
@@ -55,8 +55,8 @@ bleach-bypass processing without depending on a third-party CLUT:
 - **Half:** partial bypass with moderate contrast and enough retained color for
   general use.
 - **Silver:** the classic cold, low-saturation silver-retention treatment.
-- **Grit:** hard contrast, near-monochrome color, an olive bias, and coarse
-  grain as a deliberately more aggressive creative extension.
+- **Grit:** hard contrast, near-monochrome color, and an olive bias as a
+  more aggressive creative extension. The name refers to contrast, not texture.
 
 The original `cinema/04` profile remains available for compatibility and is
 closest to **Silver**.
@@ -78,7 +78,7 @@ Sources:
 
 ## Validation coverage
 
-The July 2026 test set contains 19 Nikon NEFs covering bright water and sky,
+The calibration set contains 19 Nikon NEFs covering bright water and sky,
 foliage, overcast autumn, snow, fog, architecture, reflective surfaces, one
 warm-lamp night, and one mixed-light night. Night, Bleach Bypass, and Landscape
 can be visually calibrated against this set. Editorial and Flash are initial

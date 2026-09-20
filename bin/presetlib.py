@@ -29,8 +29,6 @@ class PresetError(ValueError):
 
 @dataclass(frozen=True)
 class FxDose:
-    grain_strength: float
-    grain_size: float
     halation: float
 
 
@@ -101,9 +99,9 @@ def _read_effects(path: Path) -> dict[str, FxDose]:
         if not line:
             continue
         fields = line.split()
-        if len(fields) != 4:
+        if len(fields) != 2:
             raise PresetError(
-                f"{path}:{line_number}: expected variant plus 3 numeric fields"
+                f"{path}:{line_number}: expected variant plus halation dose (grain is no longer supported)"
             )
         number, *raw_values = fields
         if not re.fullmatch(r"\d{2}", number):
@@ -111,16 +109,12 @@ def _read_effects(path: Path) -> dict[str, FxDose]:
         if number in effects:
             raise PresetError(f"{path}:{line_number}: duplicate variant {number}")
         try:
-            grain_strength, grain_size, halation = map(float, raw_values)
+            halation = float(raw_values[0])
         except ValueError as exc:
             raise PresetError(f"{path}:{line_number}: effect doses must be numeric") from exc
-        if not 0 <= grain_strength <= 50:
-            raise PresetError(f"{path}:{line_number}: grain strength must be 0..50")
-        if not 0 < grain_size <= 10:
-            raise PresetError(f"{path}:{line_number}: grain size must be >0 and <=10")
         if not 0 <= halation <= 2:
             raise PresetError(f"{path}:{line_number}: halation must be 0..2")
-        effects[number] = FxDose(grain_strength, grain_size, halation)
+        effects[number] = FxDose(halation)
     if not effects:
         raise PresetError(f"{path}: no effect doses found")
     return effects
